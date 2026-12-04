@@ -1,0 +1,24 @@
+backend: channel  workers: 4  tasks: 6  jobs: 6  fault server: 127.0.0.1:8099
+[+  0.00s] worker 1  start  dns_ok#1
+[+  0.00s] worker 2  start  https_ok#1
+[+  0.00s] worker 3  start  dns_missing#1
+[+  0.00s] worker 4  start  wrong_content#1
+[+  0.01s] worker 1  done   dns_ok#1           passed
+[+  0.01s] worker 1  start  silent#1
+[+  0.01s] worker 3  done   dns_missing#1      failed
+[+  0.01s] worker 3  start  hang#1
+[+  0.16s] worker 2  done   https_ok#1         passed
+[+  0.21s] worker 4  done   wrong_content#1    failed
+[+  2.05s] worker 3  done   hang#1             hung, cancelled
+[+  4.05s] worker 1  done   silent#1           timed out
+
+PROBE            OUTCOME          PHASE        TIME   TRIES  DETAIL
+---------------  ---------------  -----------  -----  -----  ------
+dns_ok#1         PASSED           dns resolve  0.01s  1      NOERROR 172.66.157.237,104.20.26.136
+dns_missing#1    FAILED           dns resolve  0.01s  1      expected rcode NOERROR, got NXDOMAIN
+https_ok#1       PASSED           http get     0.16s  1      104.20.26.136:443, TLSv1.3, HTTP 200
+wrong_content#1  FAILED           http get     0.21s  1      body does not contain 'pyinsa'
+hang#1           HUNG, CANCELLED  http get     2.04s  1      peer sent 43 bytes, then nothing for 2.0s (stall limit 2s); cancelled
+silent#1         TIMED OUT        http get     4.04s  1      no response within 4s
+
+2 passed, 2 failed, 1 timed out, 1 hung, cancelled

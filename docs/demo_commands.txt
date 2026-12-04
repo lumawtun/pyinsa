@@ -1,0 +1,2 @@
+pyinsa check examples/bad_layer.pyn
+pyinsa run examples/demo.pyn --fault-server 8099

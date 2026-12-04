@@ -1,0 +1,85 @@
+{
+  "tasks": [
+    {
+      "probe": "names",
+      "target": "api",
+      "host": "example.org",
+      "resolver": "1.1.1.1",
+      "policy": {
+        "samples": 3,
+        "interval_s": 2.0,
+        "retries": 1,
+        "stall_s": 2.0
+      },
+      "steps": [
+        {
+          "layer": "dns",
+          "action": "resolve",
+          "params": {
+            "record": "A"
+          },
+          "timeout_s": 2.0,
+          "assertions": [
+            {
+              "kind": "rcode",
+              "value": "NOERROR"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "probe": "reachability",
+      "target": "api",
+      "host": "example.org",
+      "resolver": null,
+      "policy": {
+        "samples": 3,
+        "interval_s": 2.0,
+        "retries": 1,
+        "stall_s": 2.0
+      },
+      "steps": [
+        {
+          "layer": "tcp",
+          "action": "connect",
+          "params": {
+            "port": 443
+          },
+          "timeout_s": 5.0,
+          "assertions": []
+        },
+        {
+          "layer": "tls",
+          "action": "handshake",
+          "params": {},
+          "timeout_s": 5.0,
+          "assertions": [
+            {
+              "kind": "sni",
+              "value": "example.org"
+            }
+          ]
+        },
+        {
+          "layer": "http",
+          "action": "get",
+          "params": {
+            "path": "/"
+          },
+          "timeout_s": 5.0,
+          "assertions": [
+            {
+              "kind": "status",
+              "value": 200
+            },
+            {
+              "kind": "latency",
+              "value": 2.0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+evaluation: 13 faults x 5 samples x 2 backends, 4 workers, stall 300ms
+
+LAYER  FAULT               EXPECTED         CHANNEL             ACTOR                        DETAIL (channel, first sample)
+-----  ------------------  ---------------  ------------------  ------------------  -------  ------------------------------------------------------------------------------------
+dns    answers             passed           passed x5           passed x5           ok       NOERROR 127.0.0.1
+dns    NXDOMAIN            failed           failed x5           failed x5           ok       expected rcode NOERROR, got NXDOMAIN
+dns    never replies       timed out        timed out x5        timed out x5        ok       no response within 1s
+tcp    accepts             passed           passed x5           passed x5           ok       127.0.0.1:56919
+tcp    refused             failed           failed x5           failed x5           ok       connection refused by 127.0.0.1:56920
+tls    never answers       timed out        timed out x5        timed out x5        ok       no response within 1s
+tls    3 bytes then stall  hung, cancelled  timed out x5        timed out x5        DIFFERS  no response within 1s
+tls    not TLS at all      failed           failed x5           failed x5           ok       tls handshake failed: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1032)
+http   200                 passed           passed x5           passed x5           ok       127.0.0.1:56919, HTTP 200
+http   500                 failed           failed x5           failed x5           ok       expected status 200, got 500
+http   reset               failed           failed x5           failed x5           ok       server closed the connection without responding
+http   never answers       timed out        timed out x5        timed out x5        ok       no response within 1s
+http   headers then stall  hung, cancelled  hung, cancelled x5  hung, cancelled x5  ok       peer sent 43 bytes, then nothing for 0.4s (stall limit 0.3s); cancelled
+
+12 of 13 cells match the design on both backends, every repeat.
+
+NOTES
+- tcp refused uses a 3s timeout. On Windows a connect to a closed localhost port takes
+  about 2s to raise ConnectionRefusedError (the OS retries the SYN first). With a 1s
+  timeout it was reported as timed out x5 on both backends.
+- tls stall is a known limit: the TLS step doesn't count received bytes, so a
+  handshake that stalls after a few bytes looks the same as one that never answers.

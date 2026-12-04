@@ -1,0 +1,15 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.7, pytest-9.0.3, pluggy-1.6.0
+rootdir: C:\Users\Lu Maw Tun\Desktop\CS152 Project
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.11.0, asyncio-1.3.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collected 42 items
+
+tests\test_checker.py ..................
+tests\test_parser.py .....
+tests\test_probes.py ......
+tests\test_runner.py .............
+
+============================= 42 passed in 9.52s ==============================

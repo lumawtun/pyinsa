@@ -1,0 +1,25 @@
+comparison: channel vs actor, local fault server only, python 3.13.7
+
+mixed: 5 probes, 15 jobs per run, 4 workers, 5 runs per backend
+  outcome agreement   10 of 10 runs identical to channel run 1
+  channel  makespan  0.939s (min 0.934, max 0.941)
+  channel  hang det. 0.309s (min 0.303, max 0.316)   over 15 hung jobs
+  channel  peak      4 running at once
+  actor    makespan  1.875s (min 1.869, max 1.885)
+  actor    hang det. 0.312s (min 0.304, max 0.316)   over 15 hung jobs
+  actor    peak      4 running at once
+
+many: 20 probes, 100 jobs per run, 4 workers, 5 runs per backend
+  outcome agreement   10 of 10 runs identical to channel run 1
+  channel  makespan  0.078s (min 0.073, max 0.080)
+  channel  peak      4 running at once
+  actor    makespan  0.078s (min 0.072, max 0.080)
+  actor    peak      4 running at once
+
+NOTES
+- mixed makespan: the actor backend is about 2x slower because a ProbeActor runs its
+  samples one after another. silent has 3 samples that each wait the full 0.6s timeout,
+  so that is at least 1.8s in a row. The channel backend puts all samples in the shared
+  queue, so the three silent samples overlap (start 0.00s, 0.06s, 0.31s vs 0.00s, 0.62s, 1.25s).
+- many: every probe passes quickly, so neither model's message or queue overhead shows up.
+- hang detection is the same on both (about stall + a few ms), because both use supervise().

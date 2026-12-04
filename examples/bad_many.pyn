@@ -1,0 +1,16 @@
+# bad_many.pyn -- one file, several kinds of mistake. The checker reports all of them.
+
+target api = host("example.org")
+resolver cloudflare = dns("1.1.1.1")
+target api = host("example.com")
+
+policy fast { samples 2, interval 5x, retries 1 }
+
+probe web on cloudflare with fast {
+  tcp connect port 70000 timeout 5s
+  http get path "/" expect status 200
+}
+
+probe tls_only on apii with fsat {
+  tls handshake expect sni "example.org"
+}

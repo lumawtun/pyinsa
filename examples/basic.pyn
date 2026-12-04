@@ -1,0 +1,16 @@
+# basic.pyn -- reachability of one HTTPS service, layer by layer.
+
+target api = host("example.org")
+resolver cloudflare = dns("1.1.1.1")
+
+policy default { samples 3, interval 2s, retries 1 }
+
+probe names on api via cloudflare {
+  dns resolve record A timeout 2s expect rcode NOERROR
+}
+
+probe reachability on api {
+  tcp connect port 443 timeout 5s
+  tls handshake expect sni "example.org"
+  http get path "/" expect status 200 expect latency 2s
+}

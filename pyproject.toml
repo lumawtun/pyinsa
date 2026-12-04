@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pyinsa"
+version = "0.1.0"
+description = "A declarative language for network measurement specification"
+requires-python = ">=3.11"
+authors = [{ name = "Lu Maw Tun" }]
+
+[project.scripts]
+pyinsa = "pyinsa.cli:main"
+
+[tool.setuptools]
+packages = ["pyinsa"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

@@ -1,0 +1,96 @@
+Program
+  decls:
+    TargetDecl @3:1
+      name: 'api'
+      host:
+        StrLit("example.org") @3:19
+    ResolverDecl @4:1
+      name: 'cloudflare'
+      address:
+        StrLit("1.1.1.1") @4:27
+    PolicyDecl @6:1
+      name: 'default'
+      settings:
+        Setting @6:18
+          key: 'samples'
+          value:
+            IntLit(3) @6:26
+        Setting @6:29
+          key: 'interval'
+          value:
+            DurationLit(2s) @6:38
+        Setting @6:42
+          key: 'retries'
+          value:
+            IntLit(1) @6:50
+    ProbeDecl @8:1
+      name: 'names'
+      target:
+        Ref(api) @8:16
+      resolver:
+        Ref(cloudflare) @8:24
+      policy: None
+      steps:
+        Step @9:3
+          layer: 'dns'
+          action: 'resolve'
+          options:
+            Option @9:15
+              key: 'record'
+              value:
+                IdentLit(A) @9:22
+            Option @9:24
+              key: 'timeout'
+              value:
+                DurationLit(2s) @9:32
+          expects:
+            Expect @9:42
+              kind: 'rcode'
+              value:
+                IdentLit(NOERROR) @9:48
+    ProbeDecl @12:1
+      name: 'reachability'
+      target:
+        Ref(api) @12:23
+      resolver: None
+      policy: None
+      steps:
+        Step @13:3
+          layer: 'tcp'
+          action: 'connect'
+          options:
+            Option @13:15
+              key: 'port'
+              value:
+                IntLit(443) @13:20
+            Option @13:24
+              key: 'timeout'
+              value:
+                DurationLit(5s) @13:32
+          expects: []
+        Step @14:3
+          layer: 'tls'
+          action: 'handshake'
+          options: []
+          expects:
+            Expect @14:24
+              kind: 'sni'
+              value:
+                StrLit("example.org") @14:28
+        Step @15:3
+          layer: 'http'
+          action: 'get'
+          options:
+            Option @15:12
+              key: 'path'
+              value:
+                StrLit("/") @15:17
+          expects:
+            Expect @15:28
+              kind: 'status'
+              value:
+                IntLit(200) @15:35
+            Expect @15:46
+              kind: 'latency'
+              value:
+                DurationLit(2s) @15:54

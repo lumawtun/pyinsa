@@ -1,0 +1,8 @@
+# bad_layer.pyn -- an HTTP assertion on a DNS probe.
+# In a script this fails at 3am. In Pyinsa it does not compile.
+
+target api = host("example.org")
+
+probe names on api {
+  dns resolve record A expect status 200
+}

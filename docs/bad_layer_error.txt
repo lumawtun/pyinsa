@@ -1,0 +1,7 @@
+examples/bad_layer.pyn:7:31: error: layer mismatch: 'status' is an HTTP assertion, but 'dns resolve' is a DNS step
+      dns resolve record A expect status 200
+                                  ^^^^^^
+  note: 'status' has type Assertion[HTTP]; this step produces Result[DNS]
+  note: 'status' belongs on an HTTP step, e.g. 'http get expect status ...'
+
+1 error found

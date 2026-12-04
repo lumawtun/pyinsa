@@ -1,0 +1,44 @@
+# Demo spec: all four outcomes in one run.
+#   pyinsa run examples/demo.pyn --fault-server 8099
+# The local target is the built-in fault server; everything else is the real internet.
+
+target web   = host("example.org")
+target bogus = host("no-such-host.invalid")
+target local = host("127.0.0.1")
+resolver cloudflare = dns("1.1.1.1")
+
+policy default { samples 1, interval 1s, retries 0, stall 2s }
+
+# passed: real DNS and a real HTTPS fetch
+probe dns_ok on web via cloudflare {
+  dns resolve record A timeout 2s expect rcode NOERROR
+}
+
+probe https_ok on web {
+  tcp connect port 443 timeout 3s
+  tls handshake expect sni "example.org"
+  http get path "/" timeout 5s expect status 200
+}
+
+# failed: real servers that answer, but not what the spec expects
+probe dns_missing on bogus via cloudflare {
+  dns resolve record A timeout 2s expect rcode NOERROR
+}
+
+probe wrong_content on web {
+  tcp connect port 443 timeout 3s
+  tls handshake
+  http get path "/" timeout 5s expect contains "pyinsa"
+}
+
+# timed out: connection accepted, request sent, not one byte comes back
+probe silent on local {
+  tcp connect port 8099
+  http get path "/silent" timeout 4s expect status 200
+}
+
+# hung, cancelled: the server starts the response, then stalls past `stall`
+probe hang on local {
+  tcp connect port 8099
+  http get path "/hang" timeout 10s expect status 200
+}
